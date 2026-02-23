@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ELITE PANEL V6.6</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Arial;
+    background:linear-gradient(180deg,#2a004f,#000814);
+    color:white;
+}
+
+.container{ padding:20px; }
+
+.card{
+    background:#111;
+    border-radius:20px;
+    padding:20px;
+    margin-bottom:15px;
+    box-shadow:0 0 25px #00ffcc33;
+}
+
+.title{
+    text-align:center;
+    font-size:24px;
+    font-weight:bold;
+    color:#00ffcc;
+    margin-bottom:10px;
+}
+
+.statRow{
+    display:flex;
+    justify-content:space-between;
+    margin:5px 0;
+}
+
+.modeSwitch{
+    display:flex;
+    gap:10px;
+    margin:10px 0;
+}
+
+.modeBtn{
+    flex:1;
+    padding:12px;
+    border-radius:12px;
+    text-align:center;
+    background:#222;
+    cursor:pointer;
+}
+
+.modeBtn.active{
+    background:#00ffcc;
+    color:black;
+    font-weight:bold;
+}
+
+.optionRow{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    background:#1b1b1b;
+    padding:12px;
+    border-radius:12px;
+    margin-bottom:8px;
+}
+
+.applyBtn{
+    width:100%;
+    padding:15px;
+    border:none;
+    border-radius:15px;
+    background:#00ffcc;
+    font-weight:bold;
+    font-size:16px;
+    margin-top:10px;
+}
+
+#terminal{
+    background:black;
+    height:120px;
+    border-radius:12px;
+    padding:10px;
+    font-family:monospace;
+    font-size:11px;
+    overflow:auto;
+    color:#00ffcc;
+    margin-top:10px;
+}
+
+canvas{
+    background:#050505;
+    border-radius:15px;
+    margin-top:15px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<div class="card">
+
+<div class="title">ELITE PANEL V6.6</div>
+
+<div class="statRow"><span>FPS:</span><span id="fps">60</span></div>
+<div class="statRow"><span>RAM:</span><span id="ram">2.5G</span></div>
+<div class="statRow"><span>HZ:</span><span id="hz">60</span></div>
+
+<div class="modeSwitch">
+<div class="modeBtn active" id="gamingBtn" onclick="setMode('gaming')">🎮 Gaming</div>
+<div class="modeBtn" id="batteryBtn" onclick="setMode('battery')">🔋 Battery</div>
+</div>
+
+<div id="options"></div>
+
+<button class="applyBtn" onclick="applyOptimization()">APPLY OPTIMIZATION</button>
+
+<div id="terminal">> System Waiting...</div>
+
+<canvas id="chart" height="150"></canvas>
+
+</div>
+</div>
+
+<script>
+let mode="gaming";
+
+const gamingOptions=[
+"Ultimate Boost",
+"Touch Boost",
+"Smart Clean RAM",
+"Boost To Max Hz"
+];
+
+const batteryOptions=[
+"Balanced Boost",
+"Power Saver",
+"Auto Clean",
+"Adaptive Hz"
+];
+
+function setMode(m){
+    mode=m;
+    document.getElementById("gamingBtn").classList.remove("active");
+    document.getElementById("batteryBtn").classList.remove("active");
+    document.getElementById(m+"Btn").classList.add("active");
+    renderOptions();
+}
+
+function renderOptions(){
+    const container=document.getElementById("options");
+    container.innerHTML="";
+    const list=(mode==="gaming")?gamingOptions:batteryOptions;
+
+    list.forEach((opt,i)=>{
+        container.innerHTML+=`
+        <div class="optionRow">
+            <span>${opt}</span>
+            <input type="checkbox" id="opt${i}">
+        </div>
+        `;
+    });
+}
+
+renderOptions();
+
+/* REALTIME STATS */
+setInterval(()=>{
+    document.getElementById("fps").innerText=Math.floor(55+Math.random()*10);
+    document.getElementById("ram").innerText=(2+Math.random()).toFixed(1)+"G";
+    document.getElementById("hz").innerText=
+    (mode==="gaming")?60+Math.floor(Math.random()*5):60;
+},1000);
+
+/* TERMINAL SPAM */
+function log(text){
+    const term=document.getElementById("terminal");
+    term.innerHTML+="<br>> "+text;
+    term.scrollTop=term.scrollHeight;
+}
+
+setInterval(()=>{
+    const fakeCodes=[
+        "Injecting kernel patch...",
+        "Allocating memory block...",
+        "Optimizing thread priority...",
+        "GPU clock sync enabled...",
+        "Stabilizing frame pacing...",
+        "Reducing input latency...",
+        "Cache cleared successfully..."
+    ];
+    log(fakeCodes[Math.floor(Math.random()*fakeCodes.length)]);
+},2000);
+
+/* APPLY */
+function applyOptimization(){
+    log("Starting optimization...");
+    const list=(mode==="gaming")?gamingOptions:batteryOptions;
+
+    list.forEach((opt,i)=>{
+        if(document.getElementById("opt"+i).checked){
+            log(opt+" activated ✔");
+        }
+    });
+
+    log("Optimization complete.");
+}
+
+/* CHART */
+const canvas=document.getElementById("chart");
+const ctx=canvas.getContext("2d");
+
+let data=Array(50).fill(60);
+
+function drawChart(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.strokeStyle="#00ffcc";
+    ctx.beginPath();
+    data.forEach((v,i)=>{
+        let x=i*(canvas.width/50);
+        let y=canvas.height - v;
+        if(i===0) ctx.moveTo(x,y);
+        else ctx.lineTo(x,y);
+    });
+    ctx.stroke();
+}
+
+setInterval(()=>{
+    data.shift();
+    data.push(50+Math.random()*20);
+    drawChart();
+},1000);
+
+drawChart();
+</script>
+
+</body>
+</html>
